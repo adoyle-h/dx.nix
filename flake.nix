@@ -26,6 +26,9 @@
   in {
     mkFlake = import ./lib/mk-flake.nix inputs;
 
+    flake-parts = inputs.flake-parts;
+    import-tree = inputs.import-tree;
+
     packages = nixpkgs.lib.genAttrs systems (system: let
       pkgs = nixpkgs.legacyPackages.${system};
     in {
