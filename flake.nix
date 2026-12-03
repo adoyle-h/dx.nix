@@ -25,6 +25,7 @@
     systems = ["x86_64-linux" "aarch64-linux" "aarch64-darwin" "x86_64-darwin"];
   in {
     mkFlake = import ./lib/mk-flake.nix inputs;
+    loadHosts = import ./lib/load-hosts.nix inputs.import-tree;
 
     flake-parts = inputs.flake-parts;
     import-tree = inputs.import-tree;
