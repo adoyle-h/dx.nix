@@ -9,6 +9,9 @@
   system = host.system;
   features = host.features or [];
 
+  # dx.nix.inputs combines userConfig.inputs from user passed flake inputs
+  specialArgs = {inputs = inputs // userConfig.inputs;};
+
   # config.flake.modules.${backend} will override config.flake.modules.generic
   getFeatureModule = feature: let
     backendModules = config.flake.modules.${backend} or {};
@@ -59,21 +62,21 @@ in
   {
     nixos = assert backend == "nixos"; {
       flake.nixosConfigurations.${hostname} = inputs.nixpkgs.lib.nixosSystem {
-        specialArgs = {inherit inputs;};
+        inherit specialArgs;
         modules = nixosModules;
       };
     };
 
     darwin = assert backend == "darwin"; {
       flake.darwinConfigurations.${hostname} = inputs.nix-darwin.lib.darwinSystem {
-        specialArgs = {inherit inputs;};
+        inherit specialArgs;
         modules = darwinModules;
       };
     };
 
     system-manager = assert backend == "system-manager"; {
       flake.systemConfigs.${hostname} = inputs.system-manager.lib.makeSystemConfig {
-        specialArgs = {inherit inputs;};
+        inherit specialArgs;
         modules = systemManagerModules;
       };
     };

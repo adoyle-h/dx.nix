@@ -61,6 +61,7 @@ and type `dx.nix` for help.
         ./users
       ];
 
+      # Or hosts = inputs.dx.nix.loadHosts ./hosts;
       hosts = {
         # The host name should same to the value of `hostname -s` on your current host.
         nixos1 = {
@@ -205,7 +206,7 @@ flake.modules.generic.adoyle = {
 
 - `dx.nix switch` : build and apply. It will automatically identify the operating system and hostname. Your hostname (`hostname -s`) must be same with the attribution name of `hosts` in `inputs.dx-nix.mkFlake { hosts }`.
 - `dx.nix build` : build. It will automatically identify the operating system and hostname. Your hostname (`hostname -s`) must be same with the attribution name of `hosts` in `inputs.dx-nix.mkFlake { hosts }`.
-- `dx.nix eval #path` : for debug
+- `dx.nix eval #path` : print evaluated flake value for debug. For example, `dx.nix eval '#darwinConfigurations.MBP.config.home-manager.backupFileExtension'`
 
 
 ## Secrets

@@ -1,5 +1,5 @@
 import-tree: hostDir:
 import-tree
-  .map (p: import p)
+  .map import
   .pipeTo (builtins.foldl' (acc: item: acc // item) {})
 hostDir

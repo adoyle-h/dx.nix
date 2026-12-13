@@ -8,8 +8,7 @@ inputs @ {
   mkHost = import ./mk-host.nix;
 in
   flake-parts.lib.mkFlake {
-    # inputs from dx.nix
-    # userConfig.inputs from user passed flake inputs
+    # dx.nix.inputs combines userConfig.inputs from user passed flake inputs
     inputs = inputs // userConfig.inputs;
   } {
     # the systems are used for perSystem
