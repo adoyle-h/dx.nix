@@ -16,10 +16,6 @@ OS="$(uname -s)"
 ARCH="$(uname -m)"
 echo "host=$HOSTNAME os=$OS ARCH=$ARCH"
 
-mkdir -p "$RUNTIME_DIR"
-printf '{ outputs = inputs: { hostname = "%s"; os = "%s"; arch= "%s"; }; }' \
-  "$HOSTNAME" "$OS" "$ARCH" >"$RUNTIME_DIR/flake.nix"
-
 flake="$USER_CONFIG_DIR"
 
 if [[ -d $HOME/.nix-profile/bin/ ]]; then
@@ -54,10 +50,9 @@ Darwin)
   if ! command_exists darwin-rebuild; then
     nix profile add "$(GITHUB_URL 'https://github.com/nix-darwin/nix-darwin')#darwin-rebuild"
   fi
-  echo "sudo darwin-rebuild activate -L --impure --show-trace --override-input dx-nix-runtime \"path:$RUNTIME_DIR\" --flake ${flake}#${HOSTNAME} --option accept-flake-config true"
+  echo "sudo darwin-rebuild activate -L --impure --show-trace --flake ${flake}#${HOSTNAME} --option accept-flake-config true"
   sudo --preserve-env=ALL_PROXY,HTTP_PROXY,HTTPS_PROXY \
     darwin-rebuild activate -L --impure --show-trace \
-    --override-input dx-nix-runtime "path:$RUNTIME_DIR" \
     --flake "${flake}#${HOSTNAME}" \
     --option accept-flake-config true
   ;;
@@ -74,10 +69,9 @@ Linux)
     command_exists nixos-rebuild || die "nixos-rebuild not found"
 
     # https://github.com/NixOS/nixpkgs/blob/master/pkgs/by-name/ni/nixos-rebuild-ng/nixos-rebuild.8.scd
-    echo "nixos-rebuild --sudo activate -L --impure --show-trace --override-input dx-nix-runtime \"path:$RUNTIME_DIR\" --flake ${flake}#${HOSTNAME} --option accept-flake-config true"
+    echo "nixos-rebuild --sudo activate -L --impure --show-trace --flake ${flake}#${HOSTNAME} --option accept-flake-config true"
     sudo --preserve-env=ALL_PROXY,HTTP_PROXY,HTTPS_PROXY \
       nixos-rebuild activate -L --impure --show-trace \
-      --override-input dx-nix-runtime "path:$RUNTIME_DIR" \
       --flake "${flake}#${HOSTNAME}" \
       --option accept-flake-config true
     ;;
@@ -86,7 +80,7 @@ Linux)
     if ! command_exists system-manager; then
       nix profile add "$GITHUB_URL('https://github.com/numtide/system-manager')"
     fi
-    echo "system-manager activate --sudo --flake ${flake}#${HOSTNAME} --nix-option -L --nix-option --impure --nix-option --show-trace --override-input dx-nix-runtime \"path:$RUNTIME_DIR\" --nix-option accept-flake-config true"
+    echo "system-manager activate --sudo --flake ${flake}#${HOSTNAME} --nix-option -L --nix-option --impure --nix-option --show-trace --nix-option accept-flake-config true"
     exec system-manager activate --sudo \
       --flake "${flake}#${HOSTNAME}" \
       --nix-option pure-eval false \
@@ -95,7 +89,6 @@ Linux)
     # --nix-option -L \
     # --nix-option --impure \
     # --nix-option --show-trace \
-    # --nix-option "--override-input dx-nix-runtime path:$RUNTIME_DIR" \
     # --nix-option accept-flake-config true
     ;;
 

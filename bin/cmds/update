@@ -3,29 +3,13 @@
 set -o errexit -o nounset -o pipefail -o errtrace
 (shopt -p inherit_errexit &>/dev/null) && shopt -s inherit_errexit
 
-SCRIPT_DIR="$(dirname "$(realpath "$0")")"
-
-FRAMEWORK_NAME=dx.nix
-CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"/$FRAMEWORK_NAME
-RUNTIME_DIR="$CACHE_HOME/runtime"
-
-HOSTNAME="$(hostname -s)"
-OS="$(uname -s)"
-ARCH="$(uname -m)"
-echo "host=$HOSTNAME os=$OS ARCH=$ARCH"
-
-mkdir -p "$RUNTIME_DIR"
-printf '{ outputs = inputs: { hostname = "%s"; os = "%s"; arch= "%s"; }; }' \
-  "$HOSTNAME" "$OS" "$ARCH" >"$RUNTIME_DIR/flake.nix"
-
 if [[ -d $HOME/.nix-profile/bin/ ]]; then
   # For darwin-rebuild and system-manager bins
   PATH=$HOME/.nix-profile/bin/:$PATH
 fi
 
-echo "sudo nix flake update ${1:-} --refresh --accept-flake-config --override-input dx-nix-runtime path:$RUNTIME_DIR"
+echo "sudo nix flake update ${1:-} --refresh --accept-flake-config"
 sudo --preserve-env=ALL_PROXY,HTTP_PROXY,HTTPS_PROXY \
   nix flake update "${1:-}" \
   --refresh \
-  --accept-flake-config \
-  --override-input dx-nix-runtime "path:$RUNTIME_DIR"
+  --accept-flake-config

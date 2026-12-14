@@ -16,9 +16,9 @@ OS="$(uname -s)"
 ARCH="$(uname -m)"
 echo "host=$HOSTNAME os=$OS ARCH=$ARCH"
 
-mkdir -p "$RUNTIME_DIR"
-printf '{ outputs = inputs: { hostname = "%s"; os = "%s"; arch= "%s"; }; }' \
-  "$HOSTNAME" "$OS" "$ARCH" >"$RUNTIME_DIR/flake.nix"
+# mkdir -p "$RUNTIME_DIR"
+# printf '{ outputs = inputs: { hostname = "%s"; os = "%s"; arch= "%s"; }; }' \
+#   "$HOSTNAME" "$OS" "$ARCH" >"$RUNTIME_DIR/flake.nix"
 
 flake="$USER_CONFIG_DIR"
 
@@ -54,9 +54,9 @@ Darwin)
   if ! command_exists darwin-rebuild; then
     nix profile add "$(GITHUB_URL 'https://github.com/nix-darwin/nix-darwin')#darwin-rebuild"
   fi
-  echo "nix eval --json ${flake}${1:-}"
-  exec nix eval --json -L --impure --show-trace \
-    --override-input dx-nix-runtime "path:$RUNTIME_DIR" \
+  echo "HOSTNAME="$HOSTNAME" nix eval --json ${flake}${1:-}"
+  HOSTNAME="$HOSTNAME" \
+    exec nix eval --json -L --impure --show-trace \
     --option accept-flake-config true \
     "${flake}${1:-}"
   ;;
@@ -72,16 +72,16 @@ Linux)
   nixos)
     command_exists nixos-rebuild || die "nixos-rebuild not found"
 
-    echo "sudo nixos-rebuild switch --flake ${flake}#${HOSTNAME}"
-    sudo HOSTNAME="$HOSTNAME" nixos-rebuild switch --flake "${flake}#${HOSTNAME}"
+    echo "sudo env HOSTNAME="$HOSTNAME" nixos-rebuild switch --flake ${flake}#${HOSTNAME}"
+    sudo env HOSTNAME="$HOSTNAME" nixos-rebuild switch --flake "${flake}#${HOSTNAME}"
     ;;
 
   *)
     if ! command_exists system-manager; then
       nix profile add "$GITHUB_URL('https://github.com/numtide/system-manager')"
     fi
-    echo "system-manager switch --nix-option accept-flake-config true --sudo --flake ${flake}#${HOSTNAME}"
-    system-manager switch --nix-option accept-flake-config true --sudo --flake "${flake}#${HOSTNAME}"
+    echo "HOSTNAME="$HOSTNAME" system-manager switch --nix-option accept-flake-config true --sudo --flake ${flake}#${HOSTNAME}"
+    HOSTNAME="$HOSTNAME" system-manager switch --nix-option accept-flake-config true --sudo --flake "${flake}#${HOSTNAME}"
     ;;
   esac
   ;;

@@ -16,9 +16,9 @@ OS="$(uname -s)"
 ARCH="$(uname -m)"
 echo "host=$HOSTNAME os=$OS ARCH=$ARCH"
 
-mkdir -p "$RUNTIME_DIR"
-printf '{ outputs = inputs: { hostname = "%s"; os = "%s"; arch= "%s"; }; }' \
-  "$HOSTNAME" "$OS" "$ARCH" >"$RUNTIME_DIR/flake.nix"
+# mkdir -p "$RUNTIME_DIR"
+# printf '{ outputs = inputs: { hostname = "%s"; os = "%s"; arch= "%s"; }; }' \
+#   "$HOSTNAME" "$OS" "$ARCH" >"$RUNTIME_DIR/flake.nix"
 
 flake="$USER_CONFIG_DIR"
 
@@ -54,12 +54,13 @@ Darwin)
   if ! command_exists darwin-rebuild; then
     nix profile add "$(GITHUB_URL 'https://github.com/nix-darwin/nix-darwin')#darwin-rebuild"
   fi
-  echo "sudo env HOSTNAME=$HOSTNAME OS=$OS ARCH=$ARCH darwin-rebuild build -L --impure --show-trace --flake ${flake}#${HOSTNAME} --option accept-flake-config true"
+  echo "sudo env HOSTNAME=$HOSTNAME darwin-rebuild build -L --impure --show-trace --flake ${flake}#${HOSTNAME} --option accept-flake-config true $*"
   sudo --preserve-env=ALL_PROXY,HTTP_PROXY,HTTPS_PROXY \
-    env HOSTNAME="$HOSTNAME" OS="$OS" ARCH="$ARCH" \
+    env HOSTNAME="$HOSTNAME" \
     darwin-rebuild build -L --impure --show-trace \
     --flake "${flake}#${HOSTNAME}" \
-    --option accept-flake-config true
+    --option accept-flake-config true \
+    "$@"
   ;;
 
 Linux)
@@ -73,25 +74,27 @@ Linux)
   nixos)
     command_exists nixos-rebuild || die "nixos-rebuild not found"
 
-    echo "sudo env HOSTNAME=$HOSTNAME OS=$OS ARCH=$ARCH nixos-rebuild build -L --impure --show-trace --flake ${flake}#${HOSTNAME} --option accept-flake-config true"
+    echo "sudo env HOSTNAME=$HOSTNAME nixos-rebuild build -L --impure --show-trace --flake ${flake}#${HOSTNAME} --option accept-flake-config true $*"
     sudo --preserve-env=ALL_PROXY,HTTP_PROXY,HTTPS_PROXY \
       env HOSTNAME="$HOSTNAME" OS="$OS" ARCH="$ARCH" \
       nixos-rebuild build -L --impure --show-trace \
       --flake "${flake}#${HOSTNAME}" \
-      --option accept-flake-config true
+      --option accept-flake-config true \
+      "$@"
     ;;
 
   *)
     if ! command_exists system-manager; then
       nix profile add "$GITHUB_URL('https://github.com/numtide/system-manager')"
     fi
-    echo "HOSTNAME=$HOSTNAME OS=$OS ARCH=$ARCH system-manager build --nix-option accept-flake-config true --sudo --flake ${flake}#${HOSTNAME}"
-    HOSTNAME="$HOSTNAME" OS="$OS" ARCH="$ARCH" \
+    echo "HOSTNAME=$HOSTNAME system-manager build --sudo --nix-option accept-flake-config true --sudo --flake ${flake}#${HOSTNAME} --nix-option -L --nix-option --impure --nix-option --show-trace --nix-option accept-flake-config true $*"
+    HOSTNAME="$HOSTNAME" \
       exec system-manager build --sudo \
       --flake "${flake}#${HOSTNAME}" \
       --nix-option pure-eval false \
       --nix-option show-trace true \
-      --nix-option accept-flake-config true
+      --nix-option accept-flake-config true \
+      "$@"
     ;;
   esac
   ;;
