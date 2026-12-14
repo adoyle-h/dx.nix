@@ -4,7 +4,8 @@ inputs @ {
   home-manager,
   ...
 }: userConfig: let
-  moduleDirs = import ./load-modules.nix userConfig;
+  hostname = builtins.getEnv "HOSTNAME";
+  moduleDirs = import ./load-modules.nix {inherit userConfig hostname;};
   mkHost = import ./mk-host.nix;
 in
   flake-parts.lib.mkFlake {
@@ -22,7 +23,7 @@ in
     imports = [
       flake-parts.flakeModules.modules
       home-manager.flakeModules.home-manager
-      ({config, ...}: mkHost {inherit userConfig config inputs;})
+      ({config, ...}: mkHost {inherit hostname userConfig config inputs;})
       (inputs.import-tree moduleDirs)
     ];
   }

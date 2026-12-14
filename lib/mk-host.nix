@@ -2,8 +2,8 @@
   inputs,
   config,
   userConfig,
+  hostname,
 }: let
-  hostname = userConfig.runtime.hostname;
   host = userConfig.hosts.${hostname};
   backend = host.backend;
   system = host.system;

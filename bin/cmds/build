@@ -54,10 +54,10 @@ Darwin)
   if ! command_exists darwin-rebuild; then
     nix profile add "$(GITHUB_URL 'https://github.com/nix-darwin/nix-darwin')#darwin-rebuild"
   fi
-  echo "sudo darwin-rebuild build -L --impure --show-trace --override-input dx-nix-runtime \"path:$RUNTIME_DIR\" --flake ${flake}#${HOSTNAME} --option accept-flake-config true"
+  echo "sudo env HOSTNAME=$HOSTNAME OS=$OS ARCH=$ARCH darwin-rebuild build -L --impure --show-trace --flake ${flake}#${HOSTNAME} --option accept-flake-config true"
   sudo --preserve-env=ALL_PROXY,HTTP_PROXY,HTTPS_PROXY \
+    env HOSTNAME="$HOSTNAME" OS="$OS" ARCH="$ARCH" \
     darwin-rebuild build -L --impure --show-trace \
-    --override-input dx-nix-runtime "path:$RUNTIME_DIR" \
     --flake "${flake}#${HOSTNAME}" \
     --option accept-flake-config true
   ;;
@@ -73,10 +73,10 @@ Linux)
   nixos)
     command_exists nixos-rebuild || die "nixos-rebuild not found"
 
-    echo "sudo nixos-rebuild build -L --impure --show-trace --override-input dx-nix-runtime \"path:$RUNTIME_DIR\" --flake ${flake}#${HOSTNAME} --option accept-flake-config true"
+    echo "sudo env HOSTNAME=$HOSTNAME OS=$OS ARCH=$ARCH nixos-rebuild build -L --impure --show-trace --flake ${flake}#${HOSTNAME} --option accept-flake-config true"
     sudo --preserve-env=ALL_PROXY,HTTP_PROXY,HTTPS_PROXY \
+      env HOSTNAME="$HOSTNAME" OS="$OS" ARCH="$ARCH" \
       nixos-rebuild build -L --impure --show-trace \
-      --override-input dx-nix-runtime "path:$RUNTIME_DIR" \
       --flake "${flake}#${HOSTNAME}" \
       --option accept-flake-config true
     ;;
@@ -85,10 +85,10 @@ Linux)
     if ! command_exists system-manager; then
       nix profile add "$GITHUB_URL('https://github.com/numtide/system-manager')"
     fi
-    echo "system-manager build --nix-option accept-flake-config true --sudo --flake ${flake}#${HOSTNAME}"
-    exec system-manager build --sudo \
+    echo "HOSTNAME=$HOSTNAME OS=$OS ARCH=$ARCH system-manager build --nix-option accept-flake-config true --sudo --flake ${flake}#${HOSTNAME}"
+    HOSTNAME="$HOSTNAME" OS="$OS" ARCH="$ARCH" \
+      exec system-manager build --sudo \
       --flake "${flake}#${HOSTNAME}" \
-      --override-input dx-nix-runtime "path:$RUNTIME_DIR" \
       --nix-option pure-eval false \
       --nix-option show-trace true \
       --nix-option accept-flake-config true
